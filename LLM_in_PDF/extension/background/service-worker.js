@@ -125,6 +125,34 @@ async function transport() {
   return nativeAvailable ? 'native' : 'http';
 }
 
+// —— Paper_Mind（论文库插件）报到：记下它的扩展编号，阅读器里的划线笔记存到它那里 ——
+// Paper_Mind 以解压方式安装时编号随文件夹位置变，只能由它主动告诉我们。
+// 已经连着一个还能应答的 Paper_Mind 时不换人，免得别的扩展冒充它来收笔记。
+// Paper_Mind 弹窗里给某篇 PDF 开 / 关了划线笔记：转告那个阅读器页面（只认已登记的 Paper_Mind）
+chrome.runtime.onMessageExternal.addListener((msg, sender, sendResponse) => {
+  if (msg?.type !== 'paper-mind-page-notes') return;
+  chrome.storage.local.get('paperMindId').then(({ paperMindId }) => {
+    if (!paperMindId || sender.id !== paperMindId) { sendResponse({ ok: false }); return; }
+    chrome.runtime.sendMessage({ type: 'pm-page-notes', tabId: msg.tabId, on: Boolean(msg.on) }).catch(() => {});
+    sendResponse({ ok: true });
+  });
+  return true;
+});
+
+chrome.runtime.onMessageExternal.addListener((msg, sender, sendResponse) => {
+  if (msg?.type !== 'paper-mind-hello' || !sender.id || sender.id === chrome.runtime.id) return;
+  (async () => {
+    const { paperMindId } = await chrome.storage.local.get('paperMindId');
+    if (paperMindId && paperMindId !== sender.id) {
+      const alive = await chrome.runtime.sendMessage(paperMindId, { type: 'pm-annot', action: 'ping' }).catch(() => null);
+      if (alive?.ok) return { ok: false, error: '已连接另一个 Paper_Mind' };
+    }
+    await chrome.storage.local.set({ paperMindId: sender.id });
+    return { ok: true };
+  })().then(sendResponse, (error) => sendResponse({ ok: false, error: error.message }));
+  return true;
+});
+
 // —— 普通请求：健康检查 / 抓论文 ——
 chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
   if (msg?.type === 'openOriginalPdf') {

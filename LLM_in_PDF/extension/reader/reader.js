@@ -1,6 +1,7 @@
 import * as pdfjs from '../vendor/pdfjs/build/pdf.mjs';
 import { validId } from '../shared/arxiv.js';
 import { enableImageSelection } from './image-selection.js';
+import { enablePaperMindAnnotations } from './annotations.js';
 import { documentInfo, readerUrl, sourceUrl } from '../shared/documents.js';
 import { importFile, getLocal, listLocal, localInfo, removeLocal } from './local-files.js';
 
@@ -93,8 +94,11 @@ async function loadPdf({ info, data }) {
   const viewer = new PDFViewer({ container, viewer: $('viewer'), eventBus, linkService, findController,
     textLayerMode: 1, annotationMode: 1 });
   linkService.setViewer(viewer);
+  // 缩放统一从这里走：Paper_Mind 的“两侧笔记”打开时，自动缩放会给页面两边留出放笔记的位置
+  let zoomAdjust = (value) => value;
+  const applyZoom = () => { viewer.currentScaleValue = zoomAdjust($('zoom').value); };
   eventBus.on('pagesinit', () => {
-    viewer.currentScaleValue = $('zoom').value;
+    applyZoom();
     const page = Number(new URLSearchParams(location.hash.slice(1)).get('page'));
     if (page >= 1 && page <= viewer.pagesCount) viewer.currentPageNumber = page;
   });
@@ -105,7 +109,7 @@ async function loadPdf({ info, data }) {
     viewer.currentPageNumber = Math.max(1, Math.min(viewer.pagesCount, Number($('page-number').value) || 1));
     $('page-number').value = viewer.currentPageNumber;
   };
-  $('zoom').onchange = () => { viewer.currentScaleValue = $('zoom').value; };
+  $('zoom').onchange = applyZoom;
   $('find').addEventListener('input', () => eventBus.dispatch('find', { source: window, type: '', query: $('find').value, highlightAll: true }));
   $('find').addEventListener('keydown', (event) => {
     if (event.key === 'Enter') eventBus.dispatch('find', { source: window, type: 'again', query: $('find').value, highlightAll: true, findPrevious: event.shiftKey });
@@ -113,7 +117,7 @@ async function loadPdf({ info, data }) {
   let resizeTimer;
   new ResizeObserver(() => {
     clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(() => { if (viewer.pdfDocument) { viewer.currentScaleValue = $('zoom').value; viewer.update(); } }, 150);
+    resizeTimer = setTimeout(() => { if (viewer.pdfDocument) { applyZoom(); viewer.update(); } }, 150);
   }).observe(container);
   const task = pdfjs.getDocument({ ...(data ? { data } : { url: info.url, withCredentials: true }), isEvalSupported: false,
     cMapUrl: chrome.runtime.getURL('vendor/pdfjs/cmaps/'), cMapPacked: true,
@@ -124,6 +128,8 @@ async function loadPdf({ info, data }) {
   viewer.setDocument(pdf);
   linkService.setDocument(pdf);
   enableImageSelection({ pdf, viewer, container, button: $('select-image'), status });
+  // 装了 Paper_Mind 才会出现划线笔记；没装或连不上就当没这回事
+  enablePaperMindAnnotations({ pdf, viewer, eventBus, container, info, zoom: { set: (fn) => { zoomAdjust = fn; }, apply: applyZoom } }).catch((error) => console.warn('[LLM_in_PDF] Paper_Mind 笔记不可用：', error));
   $('page-count').textContent = pdf.numPages;
   $('page-number').max = pdf.numPages;
   const metadata = await pdf.getMetadata().catch(() => null);

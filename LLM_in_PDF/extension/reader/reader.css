@@ -36,3 +36,70 @@ a:hover { text-decoration: underline; }
 .pdfViewer .page { box-shadow: 0 2px 12px #1e293b22; }
 html.paper-read-open #viewer-container, html.paper-read-open #reader-toolbar, html.paper-read-open #reader-status { right: var(--paper-read-width, 440px); }
 @media (max-width: 1050px) { #reader-toolbar { padding: 0 8px; gap: 7px; flex-wrap: wrap; height: 88px; align-content: center; } #reader-status { top: 89px; } #viewer-container { top: 118px; } .reader-controls { order: 2; flex-basis: 100%; } }
+
+/* Paper_Mind 划线笔记（装了 Paper_Mind 才出现） */
+#pm-notes-button { white-space: nowrap; color: #b45309; border-color: #f3d9a4; }
+#pm-notes-button[aria-pressed="true"] { color: white; background: #b45309; }
+.pm-annot-layer { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
+.pm-annot-rect { position: absolute; background: var(--fill); mix-blend-mode: multiply; border-radius: 2px; transition: box-shadow .3s; }
+.pm-annot-rect.has-note { box-shadow: inset 0 -2px 0 var(--solid); }
+.pm-annot-rect.flash { box-shadow: 0 0 0 3px rgba(255, 140, 0, .85); background: rgba(255, 140, 0, .45); }
+.pm-toolbar { position: fixed; z-index: 2000; display: flex; align-items: center; gap: 6px; padding: 6px 8px; background: #fff; border: 1px solid #dfe2ee; border-radius: 10px; box-shadow: 0 8px 26px rgba(30, 35, 70, .2); white-space: nowrap; }
+.pm-toolbar > button:not(.pm-dot) { border: none; padding: 4px 6px; font-size: 12.5px; }
+.pm-dot { width: 20px; height: 20px; padding: 0; border-radius: 50%; border: 2px solid #fff; background: var(--c); box-shadow: 0 0 0 1px rgba(0,0,0,.12); }
+.pm-dot.selected { box-shadow: 0 0 0 2px #273045; }
+.pm-dot:hover { background: var(--c); transform: scale(1.1); }
+.pm-sep { width: 1px; height: 18px; background: #e4e6ef; }
+.pm-editor { position: fixed; z-index: 2001; background: #fff; border: 1px solid #dfe2ee; border-radius: 12px; box-shadow: 0 14px 40px rgba(30, 35, 70, .24); padding: 12px; }
+.pm-quote { max-height: 66px; overflow: hidden; color: #535a6e; border-left: 3px solid #c9cdea; padding-left: 8px; line-height: 1.5; margin-bottom: 8px; }
+.pm-dots { display: flex; gap: 5px; margin-bottom: 8px; }
+.pm-editor textarea { width: 100%; box-sizing: border-box; min-height: 86px; resize: vertical; line-height: 1.55; }
+.pm-actions { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
+.pm-primary { background: #4f46e5; border-color: #4f46e5; color: #fff; }
+.pm-primary:hover { background: #4338ca; }
+.pm-danger { color: #c43c3c; border-color: #efc8c8; }
+.pm-grow { flex: 1; }
+.pm-panel { position: fixed; top: 88px; left: 0; bottom: 0; width: 330px; z-index: 20; background: #fff; border-right: 1px solid #d7dde7; box-shadow: 4px 0 20px rgba(30, 35, 70, .1); display: flex; flex-direction: column; }
+html.pm-panel-open #viewer-container { left: 330px; }
+.pm-panel header { display: flex; align-items: center; gap: 8px; padding: 12px 14px 8px; border-bottom: 1px solid #eef0f5; }
+.pm-panel header strong { font-size: 14px; }
+.pm-count { background: #fff4e0; color: #b45309; border-radius: 999px; padding: 1px 8px; font-size: 12px; }
+.pm-x { border: none; }
+.pm-status { padding: 8px 14px; font-size: 12px; color: #2f9e5a; border-bottom: 1px solid #f1f2f6; }
+.pm-status button, .pm-card-meta button { border: none; background: none; color: #4f46e5; padding: 0 2px; font-size: 12px; }
+.pm-muted { color: #8a90a2; font-size: 12px; line-height: 1.6; }
+.pm-list { flex: 1; overflow: auto; padding: 4px 14px 14px; }
+.pm-list h4 { margin: 16px 0 4px; font-size: 12.5px; color: #8a6a12; }
+.pm-card { border: 1px solid #eceef4; border-left: 4px solid var(--c); border-radius: 8px; padding: 9px 10px; margin-top: 8px; cursor: pointer; }
+.pm-card:hover { background: #fbfbfe; }
+.pm-card.lost { cursor: default; background: #fffcf3; }
+.pm-card-quote { line-height: 1.55; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.pm-card-note { margin-top: 6px; padding: 6px 8px; background: #f6f7fb; border-radius: 6px; white-space: pre-wrap; line-height: 1.55; }
+.pm-card-meta { display: flex; align-items: center; gap: 4px; margin-top: 6px; font-size: 11.5px; color: #8a90a2; }
+.pm-danger-link { color: #c43c3c !important; }
+.pm-panel footer { padding: 10px 14px; border-top: 1px solid #eef0f5; }
+.pm-panel footer button { width: 100%; }
+.pm-toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); z-index: 2002; background: #1f2433; color: #fff; border-radius: 999px; padding: 8px 16px; font-size: 13px; }
+.pm-list h4.pm-whole { color: #4f46e5; }
+/* 两侧笔记 */
+#pm-margin-button { white-space: nowrap; color: #4f46e5; border-color: #c7c9f5; }
+#pm-margin-button[aria-pressed="true"] { color: white; background: #4f46e5; }
+.pm-margin-layer { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 4; }
+.pm-mcard { position: absolute; box-sizing: border-box; background: #fff; color: #283044; border: 1px solid #e6e8f0; border-radius: 10px; padding: 8px 11px 9px; box-shadow: 0 4px 16px rgba(30, 35, 70, .1); font-size: 12.5px; line-height: 1.6; cursor: pointer; transition: box-shadow .2s, transform .2s; }
+.pm-mcard.side-left { border-right: 3px solid var(--c); }
+.pm-mcard.side-right { border-left: 3px solid var(--c); }
+.pm-mcard.active { box-shadow: 0 8px 26px rgba(30, 35, 70, .22); z-index: 2; }
+.pm-mcard.pulse { animation: pm-pulse .9s ease; }
+@keyframes pm-pulse { 0% { transform: scale(1); } 30% { transform: scale(1.04); box-shadow: 0 0 0 4px rgba(79, 70, 229, .25); } 100% { transform: scale(1); } }
+.pm-mcard-head { display: flex; align-items: center; gap: 6px; font-size: 11px; color: #8a90a2; margin-bottom: 2px; }
+.pm-mcard-head button { border: none; background: none; padding: 0 2px; color: #4f46e5; font-size: 11px; opacity: 0; transition: opacity .15s; }
+.pm-mcard:hover .pm-mcard-head button, .pm-peek .pm-mcard-head button { opacity: 1; }
+.pm-mdot { width: 7px; height: 7px; border-radius: 50%; flex: 0 0 auto; }
+.pm-mcard-body { white-space: pre-wrap; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 8; -webkit-box-orient: vertical; overflow: hidden; }
+.pm-mcard.expanded .pm-mcard-body { display: block; }
+.pm-mcard.clamped:not(.expanded)::after { content: "…"; position: absolute; right: 10px; bottom: 4px; color: #8a90a2; }
+.pm-marker { position: absolute; width: 17px; height: 17px; padding: 0; border-radius: 50%; border: 1.5px solid #fff; background: var(--c); color: #fff; font-size: 10px; line-height: 14px; box-shadow: 0 2px 6px rgba(0,0,0,.25); }
+.pm-marker:hover { background: var(--c); transform: scale(1.15); }
+.pm-peek { position: fixed; z-index: 2003; width: 280px; border-left: 3px solid var(--c); }
+.pm-connector { position: absolute; z-index: 5; pointer-events: none; overflow: visible; }
+.pm-annot-rect.hover { background: rgba(255, 170, 0, .5); }

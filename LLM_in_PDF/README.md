@@ -45,6 +45,8 @@ Use the backend, model and effort menus to choose Claude/Codex. Model lists come
 
 History is saved per document. Online documents use their source URL; local documents use their content fingerprint, so renamed copies share history and different files with the same name do not. Clear a conversation to archive it (up to ten archives per document). Copy the current conversation or all history as Markdown. Imported files persist locally across refreshes and can be removed independently of conversations.
 
+With [Paper_Mind](https://github.com/ZJU-OmniAI/Paper_Mind) installed, selecting text also shows a color bar below the selection to highlight it in one of five colors or add a note. **🖍 Notes** in the toolbar lists the document's highlights with page numbers, jump-to and Markdown export. Highlights are stored in the Paper_Mind library, survive reloads and zoom, and are found again by their text in a new version of the same paper. Without Paper_Mind the reader is unchanged.
+
 PDF responses marked as attachments still download. For login-protected or blocked documents, download from the original site and import the file. This extension does not bypass access controls.
 
 ## Migrate from paper_read
